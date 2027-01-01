@@ -68,3 +68,13 @@ count for every frame. If a frame comes out empty, that report says exactly why.
 
 Simulation/design build. No real patient data. Clinical content is placeholder pending NAS protocol
 council sign-off (see PLAN.md §3 — the governance memo is the first real-world task).
+
+### Demo safety and navigation
+
+These static prototypes and showcases illustrate interface design with fictional cases. They are not an operational dispatch service, real patient monitor or clinically validated decision-support tool. The on-page notice applies to all simulated controls, protocol and vital displays.
+
+Open `prototypes/index.html`, `showcase.html` or `showcase/index.html` locally. The showcase uses explicit Previous/Next buttons, and the thin-client tabs support arrow keys plus Home and End.
+
+## DOM regression checks
+
+Run `npm install` and `npm test` with Node.js 22 or later. Checks run without backend or network access. They exercise the real HTML scripts (manual navigation, labels, focus, and menu/tab state) using jsdom; they do not replace a real-browser layout or clinical validation.
