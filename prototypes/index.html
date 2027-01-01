@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ghana EMS — Thin Clients v3</title>
+<title>Ghana EMS — Thin Clients v3 · Design simulation</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -52,7 +52,9 @@ header h1{font-family:"Archivo";font-size:20px;font-weight:700;letter-spacing:.0
 header h1 em{font-style:normal;color:var(--amber)}
 .tag{font-family:"IBM Plex Mono";font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
   color:var(--legend-2);border:1px solid rgba(201,169,97,.35);padding:4px 9px}
-.tabs{display:flex;gap:2px;padding:14px 28px 0}
+.tabs{display:flex;gap:2px;padding:14px 28px 0;flex-wrap:wrap}
+.sim-notice{padding:12px 28px;background:var(--panel-2);border-bottom:2px solid var(--amber);line-height:1.45;color:var(--legend)}
+.tab:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 .tab{
   font-family:"Archivo";font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase;
   padding:11px 20px;border:1px solid transparent;border-bottom:none;border-radius:var(--r) var(--r) 0 0;
@@ -284,17 +286,18 @@ td.score{font-family:"IBM Plex Mono";font-weight:600;font-size:15px;color:var(--
   <h1>Ghana <em>EMS</em> <span style="font-size:11px;color:var(--legend-3);letter-spacing:.16em">thin clients</span></h1>
   <span class="tag">v3 · instrument faceplate</span>
   <span class="tag">prototype · synthetic data</span>
-  <span class="tag">AI output is advisory — signed protocol governs</span>
+  <span class="tag">No actual protocol or AI is connected</span>
 </header>
+<div class="sim-notice"><strong>Design simulation only — not an operating medical device or emergency service.</strong> Data, protocol labels, alerts and decisions are illustrative; do not use them for care, routing or dispatch. For an actual emergency, contact your local emergency services. No real patient record or service is connected.</div>
 
-<div class="tabs" role="tablist">
-  <div class="tab" role="tab" aria-selected="true"  data-c="crew">🚑 Crew · Node B</div>
-  <div class="tab" role="tab" aria-selected="false" data-c="ops">🖥 Dispatch</div>
-  <div class="tab" role="tab" aria-selected="false" data-c="ed">🏥 Hospital ED</div>
+<div class="tabs" role="tablist" aria-label="Simulated workstations">
+  <button type="button" id="tab-crew" class="tab" role="tab" aria-selected="true" aria-controls="c-crew" tabindex="0" data-c="crew">🚑 Crew · Node B</button>
+  <button type="button" id="tab-ops" class="tab" role="tab" aria-selected="false" aria-controls="c-ops" tabindex="-1" data-c="ops">🖥 Dispatch</button>
+  <button type="button" id="tab-ed" class="tab" role="tab" aria-selected="false" aria-controls="c-ed" tabindex="-1" data-c="ed">🏥 Hospital ED</button>
 </div>
 
 <!-- ══════════════ CREW ══════════════ -->
-<div class="client on" id="c-crew">
+<div class="client on" id="c-crew" role="tabpanel" aria-labelledby="tab-crew">
  <div class="device">
   <div class="bar">
     <span><span class="lamp"></span>NODE-07 · REC</span>
@@ -544,7 +547,7 @@ td.score{font-family:"IBM Plex Mono";font-weight:600;font-size:15px;color:var(--
 </div>
 
 <!-- ══════════════ DISPATCH ══════════════ -->
-<div class="client" id="c-ops">
+<div class="client" id="c-ops" role="tabpanel" aria-labelledby="tab-ops">
  <div class="device wide">
   <div class="bar">
     <span><span class="lamp"></span>NAS ACCRA CONTROL</span>
@@ -619,7 +622,7 @@ td.score{font-family:"IBM Plex Mono";font-weight:600;font-size:15px;color:var(--
 </div>
 
 <!-- ══════════════ HOSPITAL ══════════════ -->
-<div class="client" id="c-ed">
+<div class="client" id="c-ed" role="tabpanel" aria-labelledby="tab-ed">
  <div class="device">
   <div class="bar">
     <span><span class="lamp"></span>KORLE BU ED</span>
@@ -696,12 +699,27 @@ td.score{font-family:"IBM Plex Mono";font-weight:600;font-size:15px;color:var(--
 </div>
 
 <script>
-// tabs
-document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
-  document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected','false'));
-  document.querySelectorAll('.client').forEach(x=>x.classList.remove('on'));
-  t.setAttribute('aria-selected','true');
-  document.getElementById('c-'+t.dataset.c).classList.add('on');
+// Accessible tab navigation: click, Left/Right arrow, Home and End.
+const clientTabs = Array.from(document.querySelectorAll('.tab'));
+function selectClient(tab, moveFocus=false){
+  clientTabs.forEach(x=>{
+    const active=x===tab;
+    x.setAttribute('aria-selected',String(active));
+    x.tabIndex=active?0:-1;
+    document.getElementById(x.getAttribute('aria-controls')).classList.toggle('on',active);
+  });
+  if(moveFocus)tab.focus();
+}
+clientTabs.forEach((tab,index)=>{
+  tab.addEventListener('click',()=>selectClient(tab));
+  tab.addEventListener('keydown',event=>{
+    let target;
+    if(event.key==='ArrowRight')target=clientTabs[(index+1)%clientTabs.length];
+    if(event.key==='ArrowLeft')target=clientTabs[(index-1+clientTabs.length)%clientTabs.length];
+    if(event.key==='Home')target=clientTabs[0];
+    if(event.key==='End')target=clientTabs[clientTabs.length-1];
+    if(target){event.preventDefault();selectClient(target,true);}
+  });
 });
 // in-device nav
 function to(p){
